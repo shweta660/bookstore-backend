@@ -24,7 +24,8 @@ function h(tag, attrs, ...children) {
 const money = (cents) => `$${(cents / 100).toFixed(2)}`;
 const fmtDate = (iso) => new Date(`${String(iso).slice(0, 10)}T12:00:00`).toLocaleDateString(undefined, { weekday: 'short', month: 'short', day: 'numeric' });
 const fmtDateTime = (iso) => new Date(iso).toLocaleString();
-const sqlTime = (s) => new Date(`${s.replace(' ', 'T')}Z`).toISOString();
+// Accepts SQLite "YYYY-MM-DD HH:MM:SS" (UTC) and ISO-8601 timestamps.
+const sqlTime = (s) => new Date(s.includes('T') ? s : `${s.replace(' ', 'T')}Z`).toISOString();
 
 const COVER_COLORS = ['#35508a', '#7a3b69', '#2f6f5e', '#8a4b2a', '#4a4a8a', '#6b5b2a', '#2a6f8a', '#8a2a4b'];
 const coverColor = (id) => COVER_COLORS[id % COVER_COLORS.length];

@@ -377,7 +377,7 @@ function createApp(db) {
 
     if (bought.length === 0) {
       const popular = db.prepare(`
-        SELECT b.*, COALESCE(SUM(oi.quantity), 0) AS sold FROM books b
+        SELECT b.*, COALESCE(SUM(CASE WHEN o.id IS NOT NULL THEN oi.quantity END), 0) AS sold FROM books b
         LEFT JOIN order_items oi ON oi.book_id = b.id
         LEFT JOIN orders o ON o.id = oi.order_id AND o.status != 'cancelled'
         WHERE b.stock > 0 GROUP BY b.id ORDER BY sold DESC, b.title LIMIT ?`).all(limit);

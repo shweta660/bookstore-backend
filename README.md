@@ -57,10 +57,13 @@ Full request and response schemas are in the OpenAPI spec.
 
 See [`BOB_WORKFLOW.md`](BOB_WORKFLOW.md) for the steps and the video script.
 
+## Two backends
+
+This folder holds the original Node/Express + SQLite backend (above). [`springboot/`](springboot/README.md) holds a port that matches the capstone deck's stack: Spring Boot 3 (Java 17, Maven) and PostgreSQL. It has the same REST API and 20 integration tests, which run against a real PostgreSQL database. Both backends serve the same `public/` UI and `openapi.yaml`, and both use port 3000 by default, so run only one at a time.
+
 ## Known limitations
 
-- **Database:** SQLite, not PostgreSQL. The capstone deck suggests PostgreSQL. All SQL is in `src/`, so the port is mostly the `db.js` driver and a few SQLite-specific bits (`PRAGMA`, `INSERT OR IGNORE`, `datetime`). It was not done because PostgreSQL isn't installed on the dev machine.
-- **Backend language:** Node/Express rather than the Spring Boot in the deck, for the same environment reason (no Java/Maven installed).
+- The Node version uses SQLite (`node:sqlite`, experimental). Use `springboot/` for the deck-compliant PostgreSQL stack.
 - Payment is simulated; no real charge or refund happens. Cancelling only records `refunded_cents`.
 - Book covers are generated colour blocks, since there is no image storage.
 - `node:sqlite` is marked experimental in Node and prints a warning.
