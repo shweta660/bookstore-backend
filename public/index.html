@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Bookstore</title>
+  <link rel="stylesheet" href="/style.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="logo" href="#/">Bookstore</a>
+    <form id="search" class="search" role="search">
+      <input id="q" type="search" placeholder="Search title, author or topic" aria-label="Search books">
+      <button type="submit">Search</button>
+    </form>
+    <nav id="nav" aria-label="Main"></nav>
+  </header>
+  <div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+  <main id="app" tabindex="-1"></main>
+  <footer class="footer">Bookstore demo &middot; <a href="/openapi.yaml">API spec</a></footer>
+  <script src="/app.js"></script>
+</body>
+</html>

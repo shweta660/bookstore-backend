@@ -1,61 +1,44 @@
-# Development workflow with IBM Bob + 3-minute video script
+# Development workflow with IBM Bob + video script
 
 ## Steps taken with Bob
 
-1. **Requirements → plan (Plan mode).** I asked Bob to turn "eCommerce bookstore backend" into scope: users/auth, catalog with search, cart, orders, admin. Bob proposed the data model and endpoints.
-2. **Environment check.** Bob inspected the machine (Node 24, no Python), so the stack was chosen to fit: Node + Express + built-in SQLite, with no native compilation.
-3. **Scaffold & implement (Agent mode).** Bob generated the schema (`src/db.js`), JWT auth middleware (`src/auth.js`), routes (`src/app.js`) and seed data.
-4. **Test-driven verification.** Bob wrote 8 integration tests covering the full purchase flow, authorization rules, and stock limits.
-5. **Self-correction.** Two tool issues came up while building. (a) The file tool refused to write `.gitignore`, so Bob created it via the shell. (b) `node --test test/` failed on Node 24, so Bob changed the script to a glob. After the second fix, all 8 tests passed.
-6. **Documentation & delivery.** Bob wrote the README and this script, then committed the code to git.
+1. **Requirements from the capstone deck.** Bob read the instruction deck (`.pptx`) with its Office tools and turned slides 3-10 into a feature list: categories and brands, delivery-date tags, related products, basket, recommendations, address, card payment, gift points, confirmation, order history with Buy Again, and 48-hour cancellation.
+2. **Environment check and recovery.** Bob inspected the machine: Node 24 only, with no Java, Maven, PostgreSQL or Docker. It also found the previous project's files deleted from the working tree, restored them from git, and confirmed the baseline (8/8 tests) before changing anything.
+3. **Design before code.** The schema was extended with `addresses`, user `gift_points`, book `brand` / `delivery_days`, and order payment, discount and cancellation fields. Columns are added idempotently so an existing `bookstore.db` upgrades in place. Bob verified this by building a database with the old schema and opening it with the new code.
+4. **API-first spec.** `openapi.yaml` documents every endpoint and is served at `/openapi.yaml`.
+5. **Implementation (Agent mode).** Transactional checkout (stock, points, simulated card payment, order, cart clear in one transaction), cancellation with restock and points reversal, related products, history-based recommendations, Buy Again, and a vanilla-JS storefront.
+6. **Test-driven verification.** 20 integration tests cover the purchase flow, payment failures leaving no side effects, the 48-hour window (by back-dating an order), ownership isolation and recommendations.
+7. **Real end-to-end check.** Bob ran a smoke script over real HTTP against a file-backed DB, then rendered every UI page in headless Edge, signed in and signed out, and read back the DOM text.
+8. **Self-correction during the session.**
+   - A one-off script used the wrong git working directory. Bob traced it and fixed the path.
+   - The first headless-browser harness returned empty pages. Bob found that a synchronous `spawnSync` was blocking the in-process server, and switched to async.
+   - The same script also needed a login hook to render authenticated pages.
+   - Bob deleted the scratch scripts afterwards.
+
+## Honest deviations from the capstone deck
+
+| Deck says | Done | Why |
+|---|---|---|
+| Spring Boot, Maven | Node + Express | No Java or Maven on the machine |
+| PostgreSQL | SQLite (`node:sqlite`) | PostgreSQL not installed. SQL is kept simple so the port is small |
+| ICA test agent | Hand-written integration tests | ICA Agent is not available here |
+| Deploy to ROSA/ROKS | Local only | No cloud access |
 
 ## Video script (~3 min)
 
-**0:00–0:25 Intro.** "I'm building the backend for an eCommerce bookstore with IBM Bob as my agentic pair-programmer. Goal: catalog, accounts, cart, checkout."
+**0:00-0:20 Intro.** "I'm building an eCommerce bookstore with IBM Bob as my agentic pair-programmer, following the capstone customer journey."
 
-**0:25–1:00 Planning.** Show the prompt given to Bob in Plan mode and the plan it produced (tables, endpoints). Mention that Bob checked my environment first and adapted the tech choice.
+**0:20-0:55 Analysis and planning.** Show Bob reading the deck, then the feature list and data model it produced. Mention the environment check and why the stack is Node and SQLite rather than Spring Boot and PostgreSQL.
 
-**1:00–2:00 Implementation.** Show the project tree. Highlight three things Bob built:
-- the schema, with constraints and indexes
-- the transactional checkout in `src/app.js` (stock check, order creation, stock decrement and cart clear in one transaction)
-- the admin-only role guard
+**0:55-1:30 Backend.** Show `openapi.yaml`, then the transactional checkout in `src/app.js` and the payment module `src/payment.js`. Point out that card numbers are never stored, only the last four digits.
 
-**2:00–2:40 Verification.** Run `npm test` on screen and show 8/8 passing. Show a few curl calls: register, search books, add to cart, place an order. Mention the two errors Bob hit and fixed itself.
+**1:30-2:00 Verification.** Run `npm test` (20 passing). Mention the test that proves a declined card changes nothing, and the one that back-dates an order to test the 48-hour rule.
 
-**2:40–3:00 Wrap-up.** Show the GitHub repo and README. "Agentic tooling took me from a one-line requirement to a tested API. I still reviewed design choices like integer cents, atomic checkout, and role-based access. Next steps: payments and a frontend."
+**2:00-2:45 Live demo in the browser.** Register (100 gift points), browse by category and brand, open a book (related items, delivery date), add to basket, check out with an address, 50 points and the test card, show the confirmation, then Order History, Buy Again and cancel.
+
+**2:45-3:00 Wrap-up.** "Bob took the deck to a tested, working store. I reviewed the design decisions: integer cents, atomic checkout, ownership checks. Next steps: PostgreSQL, a real payment gateway, and deployment."
 
 ## Tips for recording
-- Record the real Bob session (the prompts and the tool actions) rather than only the finished code.
-- Keep the repo link in the submission text field.
-
-
----
-
-# Word-for-word narration (~3 min, about 430 words)
-
-Read at a relaxed pace. The bracketed text is what to show on screen.
-
-**[0:00 Show the GitHub repo page]**
-"Hi, I'm Shweta. For this capstone I designed and built the backend for an eCommerce bookstore, using IBM Bob as my agentic development partner. The goal was a REST API with a searchable catalog, user accounts, a shopping cart and checkout."
-
-**[0:25 Show Bob, with the plan]**
-"I started in Bob's Plan mode. I gave it a one-line requirement, and Bob broke it into scope: a data model, authentication with customer and admin roles, and the API endpoints. Before choosing a stack, Bob checked my machine. It found Node but no Python, so it chose Node with Express and built-in SQLite. That means no native compilation and no setup problems."
-
-**[1:00 Show the project tree, then `src/db.js`]**
-"Then I switched to Agent mode and Bob generated the code. Here's the database schema. It has constraints, so stock can never go negative, and prices are stored as integer cents to avoid rounding errors."
-
-**[1:20 Show the checkout code in `src/app.js`]**
-"This is the most important part: checkout. It runs in a single database transaction. It validates stock, creates the order, reduces inventory and empties the cart. If anything fails, everything rolls back, so we never end up with half an order."
-
-**[1:40 Show `src/auth.js`]**
-"Security is handled with JWT tokens and hashed passwords. Admin-only routes, like managing books or updating order status, are protected by a role check. Customers can only see their own orders."
-
-**[2:00 Run `npm test`]**
-"Bob also wrote integration tests, and I ran them. All eight pass. They cover the whole purchase flow, authorization rules and stock limits. While building, Bob hit two errors, a blocked file write and a test command that failed on Node 24, and it diagnosed and fixed both itself."
-
-**[2:20 Run `npm start`, then `./demo.ps1` in a second terminal]**
-"Now a live demo. A new customer registers, searches Technology books, adds items to the cart and checks out. You can see the total, and the stock dropped from fifteen to thirteen. When the customer tries to mark the order shipped, they get a 403. When the admin does it, it works."
-
-**[2:50 Back to the GitHub page]**
-"Everything is in my GitHub repo, with a README and the workflow notes. Bob took me from a one-line idea to a tested API, and I reviewed the key design decisions. Next steps would be payment integration and a frontend. Thanks for watching."
-
+- Record the real Bob session (prompts and tool actions), not only the finished code.
+- Run `npm start`, open <http://localhost:3000>, and use card `4242 4242 4242 4242` with any future expiry.
+- `4000 0000 0000 0002` is always declined, which is useful to show the failure path.
