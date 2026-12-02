@@ -27,3 +27,35 @@
 ## Tips for recording
 - Record the real Bob session (the prompts and the tool actions) rather than only the finished code.
 - Keep the repo link in the submission text field.
+
+
+---
+
+# Word-for-word narration (~3 min, about 430 words)
+
+Read at a relaxed pace. The bracketed text is what to show on screen.
+
+**[0:00 Show the GitHub repo page]**
+"Hi, I'm Shweta. For this capstone I designed and built the backend for an eCommerce bookstore, using IBM Bob as my agentic development partner. The goal was a REST API with a searchable catalog, user accounts, a shopping cart and checkout."
+
+**[0:25 Show Bob, with the plan]**
+"I started in Bob's Plan mode. I gave it a one-line requirement, and Bob broke it into scope: a data model, authentication with customer and admin roles, and the API endpoints. Before choosing a stack, Bob checked my machine. It found Node but no Python, so it chose Node with Express and built-in SQLite. That means no native compilation and no setup problems."
+
+**[1:00 Show the project tree, then `src/db.js`]**
+"Then I switched to Agent mode and Bob generated the code. Here's the database schema. It has constraints, so stock can never go negative, and prices are stored as integer cents to avoid rounding errors."
+
+**[1:20 Show the checkout code in `src/app.js`]**
+"This is the most important part: checkout. It runs in a single database transaction. It validates stock, creates the order, reduces inventory and empties the cart. If anything fails, everything rolls back, so we never end up with half an order."
+
+**[1:40 Show `src/auth.js`]**
+"Security is handled with JWT tokens and hashed passwords. Admin-only routes, like managing books or updating order status, are protected by a role check. Customers can only see their own orders."
+
+**[2:00 Run `npm test`]**
+"Bob also wrote integration tests, and I ran them. All eight pass. They cover the whole purchase flow, authorization rules and stock limits. While building, Bob hit two errors, a blocked file write and a test command that failed on Node 24, and it diagnosed and fixed both itself."
+
+**[2:20 Run `npm start`, then `./demo.ps1` in a second terminal]**
+"Now a live demo. A new customer registers, searches Technology books, adds items to the cart and checks out. You can see the total, and the stock dropped from fifteen to thirteen. When the customer tries to mark the order shipped, they get a 403. When the admin does it, it works."
+
+**[2:50 Back to the GitHub page]**
+"Everything is in my GitHub repo, with a README and the workflow notes. Bob took me from a one-line idea to a tested API, and I reviewed the key design decisions. Next steps would be payment integration and a frontend. Thanks for watching."
+
